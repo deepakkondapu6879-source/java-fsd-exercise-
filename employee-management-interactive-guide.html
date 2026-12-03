@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Management: Spring Boot Build Guide</title>
+<style>
+:root{--bg:#f6f8fc;--sf:#fff;--ink:#0f172a;--mu:#5b6779;--ln:#dfe5ef;--br:#2b4c8c;--bl:#e8eef9;--ok:#15803d;--er:#b91c1c;--cd:#0b1220;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+[data-theme=dark]{--bg:#0b1220;--sf:#111a2b;--ink:#e8eef8;--mu:#9aa8bd;--ln:#263449;--br:#8fb0f0;--bl:#1a2742;--ok:#4ade80;--er:#f87171;--cd:#070c16}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans)}
+header{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:14px;padding:10px 20px}
+header b{font-size:16px}header small{color:var(--mu)}
+.bar{flex:1;max-width:320px;height:8px;background:var(--ln);border-radius:8px;overflow:hidden;margin-left:auto}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+#pc{font-size:13px;color:var(--mu);min-width:96px}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--ln);color:var(--ink);border-radius:8px;padding:6px 10px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+nav{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto}
+nav a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--mu);text-decoration:none;font-size:14px}
+nav a:hover,nav a.on{background:var(--bl);color:var(--br);font-weight:600}
+nav a .d{width:14px;height:14px;border-radius:50%;border:2px solid var(--ln);flex:none}
+nav a.ok .d{background:var(--ok);border-color:var(--ok)}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.hero p{color:var(--mu);max-width:62ch;margin:0 0 14px}
+.chips span{display:inline-block;border:1px solid var(--ln);background:var(--sf);border-radius:6px;padding:3px 9px;margin:0 6px 6px 0;font-size:13px}
+section{margin-top:34px}
+h2{font-size:22px;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:18px 20px}
+.chk label{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.chk input{accent-color:var(--ok);margin-top:5px;width:16px;height:16px}
+.chk input:checked+span{text-decoration:line-through;color:var(--mu)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 0}
+.tabs button{border:1px solid var(--ln);border-bottom:0;background:var(--bg);color:var(--mu);border-radius:8px 8px 0 0;padding:6px 12px;font:13px var(--mono)}
+.tabs button.on{background:var(--cd);color:#e2e8f0;border-color:var(--cd)}
+.code{background:var(--cd);border-radius:0 10px 10px 10px;position:relative}
+.code pre{margin:0;padding:16px;overflow:auto;max-height:430px;color:#e2e8f0;font:12.5px/1.6 var(--mono);tab-size:4}
+.cp{position:absolute;top:8px;right:8px;background:#ffffff1a;color:#e2e8f0;border:1px solid #ffffff33;border-radius:6px;padding:3px 10px;font-size:12px}
+.mark{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{background:var(--br);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+[data-theme=dark] .btn{color:#0b1220}
+.btn.done{background:var(--ok)}
+.note{background:var(--bl);border-left:3px solid var(--br);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0 0;font-size:14px}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 16px}
+.flow span{padding:6px 11px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);font-size:13px;font-weight:600;transition:.25s}
+.flow em{color:var(--mu);font-style:normal}
+.flow .on{background:var(--ok);color:#fff;border-color:var(--ok)}.flow .bad{background:var(--er);color:#fff;border-color:var(--er)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.f.w{grid-column:1/-1}
+.f label{display:block;font-size:13px;font-weight:600}
+.f input,.f select{width:100%;padding:7px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.f.bad input,.f.bad select{border-color:var(--er)}.f.good input,.f.good select{border-color:var(--ok)}
+.f small{display:block;font-size:12px;color:var(--mu);min-height:18px}.f.bad small{color:var(--er)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#out{background:var(--cd);color:#e2e8f0;border-radius:10px;padding:14px;font:12.5px/1.55 var(--mono);min-height:150px;max-height:300px;overflow:auto;white-space:pre-wrap;margin:0}
+.st{font-weight:700;margin-bottom:6px}.s2{color:var(--ok)}.s4{color:var(--er)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left}
+.q{margin:14px 0}.q button{display:block;width:100%;text-align:left;margin:5px 0;padding:8px 12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:8px}
+.q button.right{border-color:var(--ok);background:#15803d22}.q button.wrong{border-color:var(--er);background:#b91c1c22}
+:focus-visible{outline:2px solid var(--br);outline-offset:2px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}nav{position:static;display:flex;overflow:auto;max-height:none}nav a{white-space:nowrap}.pg,form{grid-template-columns:1fr}.bar{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div><b>Employee Management</b> <small>Spring Boot build guide</small></div><span id="pc"></span><div class="bar"><i id="fill"></i></div><button class="ghost" id="th" aria-label="Toggle dark mode">Dark mode</button></header>
+<div class="wrap">
+<nav id="nav" aria-label="Steps"></nav>
+<main>
+<div class="hero"><h1>Build an Employee Management REST API, one step at a time</h1>
+<p>Copy each file into your project, tick the step when it works, then try the same validation rules live in the playground. Your progress is saved in this browser.</p>
+<div class="chips"><span>Java 21</span><span>Spring Boot 3.5.7</span><span>Maven</span><span>ArrayList storage</span><span>Swagger UI</span></div></div>
+<div id="steps"></div>
+
+<section id="play"><h2>Try the API in your browser</h2><p class="sub">This mirrors your Java rules. Fill the form, send a request and watch where it stops.</p>
+<div class="flow" id="flow"></div>
+<div class="pg"><div class="card"><form id="form" novalidate></form>
+<div class="row"><button class="btn" id="post">POST /api/employees</button><button class="ghost" id="fill1">Fill sample data</button><button class="ghost" id="all">GET all</button></div></div>
+<div><div class="card"><div class="st" id="stat">Response</div><pre id="out">Send a request to see the response.</pre></div>
+<div class="card" style="margin-top:14px"><b>Stored employees</b><table id="tb"></table><p class="sub" id="emp" style="margin:8px 0 0">Nothing stored yet.</p></div></div></div>
+<div class="note">Try it: send the same sample twice for a 409 Conflict. Set the birth year to 2015 for the under-18 rule. Clear a field for a 400.</div></section>
+
+<section id="quiz"><h2>Quick knowledge check</h2><p class="sub" id="score">Pick an answer for each question.</p><div class="card" id="qs"></div></section>
+</main></div>
+
+<script>
+const S=[
+{id:'setup',t:'Create the project',d:'Generate the project, replace pom.xml, and confirm it builds.',
+list:['Java 21 installed (java -version)','Maven installed (mvn -version)','Project created at start.spring.io: Maven, Java 21, Spring Boot 3.5.7, group com.training, artifact employee-management, dependencies Spring Web and Validation','pom.xml replaced and mvn clean install ends with BUILD SUCCESS','App starts on port 8080 (mvn spring-boot:run)'],
+f:[{n:'pom.xml',c:`<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+ <modelVersion>4.0.0</modelVersion>
+ <parent>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-parent</artifactId>
+  <version>3.5.7</version>
+  <relativePath/>
+ </parent>
+ <groupId>com.training</groupId>
+ <artifactId>employee-management</artifactId>
+ <version>0.0.1-SNAPSHOT</version>
+ <properties><java.version>21</java.version></properties>
+ <dependencies>
+  <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
+  <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
+  <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webmvc-ui</artifactId><version>2.8.9</version></dependency>
+  <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+ </dependencies>
+ <build><plugins><plugin>
+  <groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId>
+ </plugin></plugins></build>
+</project>`},{n:'Main class',c:`package com.training.employeemanagement;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class EmployeeManagementApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(EmployeeManagementApplication.class, args);
+    }
+}`}],
+note:'Create these packages under com.training.employeemanagement: model, dto, service, controller, config, exception. No repository package is needed because storage is an ArrayList.'},
+
+{id:'model',t:'Model and DTOs',d:'The model holds stored data. The request DTO carries the validation rules; the response DTO controls what the API returns.',
+list:['Employee.java created in model/','EmployeeRequest.java created in dto/','EmployeeResponse.java created in dto/','Getters and setters generated for Employee and EmployeeRequest'],
+f:[{n:'Employee.java',c:`package com.training.employeemanagement.model;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public class Employee {
+    private Integer employeeId;
+    private String firstName, lastName, email, mobileNumber;
+    private LocalDate dateOfBirth, joiningDate;
+    private String gender, department, designation, employmentType;
+    private Double salary;
+    private Integer experience;
+    private List<String> skills;
+    private String pinCode, address;
+
+    public Employee() {}
+    // Generate getters and setters for every field
+    // IntelliJ: Alt+Insert | VS Code: right-click > Source Action
+}`},{n:'EmployeeRequest.java',c:`package com.training.employeemanagement.dto;
+
+import jakarta.validation.constraints.*;
+import java.time.LocalDate;
+import java.util.List;
+
+public class EmployeeRequest {
+    @NotBlank(message="First name is required")
+    @Size(min=2,max=50,message="First name must contain 2 to 50 characters")
+    private String firstName;
+    @NotBlank(message="Last name is required")
+    @Size(min=2,max=50,message="Last name must contain 2 to 50 characters")
+    private String lastName;
+    @NotBlank(message="Email is required") @Email(message="Enter a valid email address")
+    private String email;
+    @NotBlank(message="Mobile number is required")
+    @Pattern(regexp="^[0-9]{10}$",message="Mobile number must contain exactly 10 digits")
+    private String mobileNumber;
+    @NotNull(message="Date of birth is required") @Past(message="Date of birth must be in the past")
+    private LocalDate dateOfBirth;
+    @NotBlank(message="Gender is required") private String gender;
+    @NotBlank(message="Department is required") private String department;
+    @NotBlank(message="Designation is required")
+    @Size(min=3,max=50,message="Designation must contain 3 to 50 characters")
+    private String designation;
+    @NotNull(message="Salary is required") @DecimalMin(value="10000.00",message="Salary must be at least 10000")
+    private Double salary;
+    @NotNull(message="Joining date is required") @FutureOrPresent(message="Joining date cannot be in the past")
+    private LocalDate joiningDate;
+    @NotBlank(message="Employment type is required") private String employmentType;
+    @NotNull(message="Experience is required") @Min(value=0,message="Experience cannot be negative")
+    @Max(value=40,message="Experience cannot exceed 40 years")
+    private Integer experience;
+    @NotEmpty(message="At least one skill is required") @Size(max=5,message="Maximum 5 skills are allowed")
+    private List<@NotBlank(message="Skill cannot be blank") String> skills;
+    @NotBlank(message="PIN code is required") @Pattern(regexp="^[0-9]{6}$",message="PIN code must contain exactly 6 digits")
+    private String pinCode;
+    @NotBlank(message="Address is required") @Size(min=10,max=200,message="Address must contain 10 to 200 characters")
+    private String address;
+    // Generate getters and setters for every field
+}`},{n:'EmployeeResponse.java',c:`package com.training.employeemanagement.dto;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public record EmployeeResponse(Integer employeeId, String firstName, String lastName,
+        String email, String mobileNumber, LocalDate dateOfBirth, String gender,
+        String department, String designation, Double salary, LocalDate joiningDate,
+        String employmentType, Integer experience, List<String> skills,
+        String pinCode, String address) {}`}],
+note:'Use @NotBlank for text, @NotNull for numbers and dates. Allowed values, minimum age and uniqueness are business rules, so they live in the service.'},
+
+{id:'errors',t:'Swagger config and error handling',d:'Document the API and turn exceptions into clean HTTP responses.',
+list:['OpenApiConfig.java created in config/','ResourceNotFoundException and DuplicateEmployeeException created','GlobalExceptionHandler created'],
+f:[{n:'OpenApiConfig.java',c:`package com.training.employeemanagement.config;
+
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.info.Info;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@OpenAPIDefinition(info = @Info(title="Employee Management API", version="1.0"))
+public class OpenApiConfig {}`},{n:'Exceptions',c:`// exception/ResourceNotFoundException.java
+package com.training.employeemanagement.exception;
+public class ResourceNotFoundException extends RuntimeException {
+    public ResourceNotFoundException(String message) { super(message); }
+}
+
+// exception/DuplicateEmployeeException.java
+package com.training.employeemanagement.exception;
+public class DuplicateEmployeeException extends RuntimeException {
+    public DuplicateEmployeeException(String message) { super(message); }
+}`},{n:'GlobalExceptionHandler.java',c:`package com.training.employeemanagement.exception;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> notFound(ResourceNotFoundException ex) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+    @ExceptionHandler(DuplicateEmployeeException.class)
+    public ResponseEntity<Map<String,Object>> duplicate(DuplicateEmployeeException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String,Object>> badRequest(IllegalArgumentException ex) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String,Object>> validation(MethodArgumentNotValidException ex) {
+        Map<String,String> errors = new LinkedHashMap<>();
+        ex.getBindingResult().getFieldErrors()
+          .forEach(e -> errors.putIfAbsent(e.getField(), e.getDefaultMessage()));
+        Map<String,Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", 400);
+        body.put("error", "Validation Failed");
+        body.put("messages", errors);
+        return ResponseEntity.badRequest().body(body);
+    }
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String,Object>> general(Exception ex) {
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred");
+    }
+    private ResponseEntity<Map<String,Object>> build(HttpStatus status, String message) {
+        Map<String,Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", status.value());
+        body.put("error", status.getReasonPhrase());
+        body.put("message", message);
+        return ResponseEntity.status(status).body(body);
+    }
+}`}]},
+
+{id:'service',t:'Service: the business logic',d:'The ArrayList lives here, along with allowed values, the age rule and duplicate checks.',
+list:['EmployeeService.java created in service/','No red underlines: imports and getters/setters resolve'],
+f:[{n:'EmployeeService.java',c:`package com.training.employeemanagement.service;
+
+import com.training.employeemanagement.dto.*;
+import com.training.employeemanagement.exception.*;
+import com.training.employeemanagement.model.Employee;
+import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.*;
+
+@Service
+public class EmployeeService {
+    private final List<Employee> employees = new ArrayList<>();
+    private int nextId = 1;
+    private static final Set<String> DEPARTMENTS = Set.of("IT","HR","FINANCE","MARKETING","SALES","OPERATIONS");
+    private static final Set<String> GENDERS = Set.of("MALE","FEMALE","OTHER");
+    private static final Set<String> TYPES = Set.of("FULL_TIME","PART_TIME","CONTRACT");
+
+    public EmployeeResponse createEmployee(EmployeeRequest r) {
+        validateBusinessRules(r);
+        checkDuplicates(r, null);
+        Employee e = new Employee();
+        e.setEmployeeId(nextId++);
+        apply(e, r);
+        employees.add(e);
+        return toResponse(e);
+    }
+    public List<EmployeeResponse> getAllEmployees() {
+        return employees.stream().map(this::toResponse).toList();
+    }
+    public EmployeeResponse getEmployeeById(Integer id) { return toResponse(findEmployee(id)); }
+
+    public EmployeeResponse updateEmployee(Integer id, EmployeeRequest r) {
+        Employee e = findEmployee(id);
+        validateBusinessRules(r);
+        checkDuplicates(r, id);
+        apply(e, r);
+        return toResponse(e);
+    }
+    public void deleteEmployee(Integer id) { employees.remove(findEmployee(id)); }
+
+    public List<EmployeeResponse> getByDepartment(String department) {
+        String d = upper(department);
+        if (!DEPARTMENTS.contains(d)) throw new IllegalArgumentException("Invalid department. Allowed: " + DEPARTMENTS);
+        return employees.stream().filter(e -> e.getDepartment().equals(d)).map(this::toResponse).toList();
+    }
+    public List<EmployeeResponse> getByType(String type) {
+        String t = upper(type);
+        if (!TYPES.contains(t)) throw new IllegalArgumentException("Employment type must be FULL_TIME, PART_TIME or CONTRACT");
+        return employees.stream().filter(e -> e.getEmploymentType().equals(t)).map(this::toResponse).toList();
+    }
+
+    private void apply(Employee e, EmployeeRequest r) {
+        e.setFirstName(r.getFirstName().trim());   e.setLastName(r.getLastName().trim());
+        e.setEmail(normalize(r.getEmail()));       e.setMobileNumber(r.getMobileNumber());
+        e.setDateOfBirth(r.getDateOfBirth());      e.setGender(upper(r.getGender()));
+        e.setDepartment(upper(r.getDepartment())); e.setDesignation(r.getDesignation().trim());
+        e.setSalary(r.getSalary());                e.setJoiningDate(r.getJoiningDate());
+        e.setEmploymentType(upper(r.getEmploymentType()));
+        e.setExperience(r.getExperience());        e.setSkills(List.copyOf(r.getSkills()));
+        e.setPinCode(r.getPinCode());              e.setAddress(r.getAddress().trim());
+    }
+    private Employee findEmployee(Integer id) {
+        return employees.stream().filter(e -> e.getEmployeeId().equals(id)).findFirst()
+            .orElseThrow(() -> new ResourceNotFoundException("Employee not found with ID: " + id));
+    }
+    private void validateBusinessRules(EmployeeRequest r) {
+        if (!GENDERS.contains(upper(r.getGender()))) throw new IllegalArgumentException("Gender must be MALE, FEMALE or OTHER");
+        if (!DEPARTMENTS.contains(upper(r.getDepartment()))) throw new IllegalArgumentException("Invalid department. Allowed: " + DEPARTMENTS);
+        if (!TYPES.contains(upper(r.getEmploymentType()))) throw new IllegalArgumentException("Employment type must be FULL_TIME, PART_TIME or CONTRACT");
+        if (Period.between(r.getDateOfBirth(), LocalDate.now()).getYears() < 18)
+            throw new IllegalArgumentException("Employee must be at least 18 years old");
+    }
+    private void checkDuplicates(EmployeeRequest r, Integer currentId) {
+        String email = normalize(r.getEmail());
+        if (employees.stream().anyMatch(e -> e.getEmail().equalsIgnoreCase(email) && !e.getEmployeeId().equals(currentId)))
+            throw new DuplicateEmployeeException("Email is already registered");
+        if (employees.stream().anyMatch(e -> e.getMobileNumber().equals(r.getMobileNumber()) && !e.getEmployeeId().equals(currentId)))
+            throw new DuplicateEmployeeException("Mobile number is already registered");
+    }
+    private String normalize(String v) { return v.trim().toLowerCase(Locale.ROOT); }
+    private String upper(String v) { return v.trim().toUpperCase(Locale.ROOT); }
+    private EmployeeResponse toResponse(Employee e) {
+        return new EmployeeResponse(e.getEmployeeId(), e.getFirstName(), e.getLastName(), e.getEmail(),
+            e.getMobileNumber(), e.getDateOfBirth(), e.getGender(), e.getDepartment(), e.getDesignation(),
+            e.getSalary(), e.getJoiningDate(), e.getEmploymentType(), e.getExperience(),
+            e.getSkills(), e.getPinCode(), e.getAddress());
+    }
+}`}],
+note:'A plain ArrayList is not thread-safe and loses data on restart. That is fine for this exercise; a database replaces it later.'},
+
+{id:'controller',t:'Controller and run',d:'Map HTTP requests to the service, then start the app and open Swagger UI.',
+list:['EmployeeController.java created in controller/','mvn spring-boot:run shows Tomcat started on port 8080','Swagger UI opens at localhost:8080/swagger-ui/index.html','POST /api/employees returns 201 Created','Duplicate email returns 409, bad input returns 400, unknown ID returns 404'],
+f:[{n:'EmployeeController.java',c:`package com.training.employeemanagement.controller;
+
+import com.training.employeemanagement.dto.*;
+import com.training.employeemanagement.service.EmployeeService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/employees")
+public class EmployeeController {
+    private final EmployeeService service;
+    public EmployeeController(EmployeeService service) { this.service = service; }
+
+    @PostMapping
+    public ResponseEntity<EmployeeResponse> create(@Valid @RequestBody EmployeeRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createEmployee(request));
+    }
+    @GetMapping
+    public ResponseEntity<List<EmployeeResponse>> getAll() { return ResponseEntity.ok(service.getAllEmployees()); }
+    @GetMapping("/{id}")
+    public ResponseEntity<EmployeeResponse> getById(@PathVariable Integer id) { return ResponseEntity.ok(service.getEmployeeById(id)); }
+    @PutMapping("/{id}")
+    public ResponseEntity<EmployeeResponse> update(@PathVariable Integer id, @Valid @RequestBody EmployeeRequest request) {
+        return ResponseEntity.ok(service.updateEmployee(id, request));
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Integer id) { service.deleteEmployee(id); return ResponseEntity.noContent().build(); }
+    @GetMapping("/department/{department}")
+    public ResponseEntity<List<EmployeeResponse>> byDepartment(@PathVariable String department) { return ResponseEntity.ok(service.getByDepartment(department)); }
+    @GetMapping("/type/{type}")
+    public ResponseEntity<List<EmployeeResponse>> byType(@PathVariable String type) { return ResponseEntity.ok(service.getByType(type)); }
+}`},{n:'Terminal',c:`mvn clean install
+mvn spring-boot:run
+
+# If port 8080 is busy (macOS / Linux)
+lsof -i :8080
+kill <PID>`},{n:'Sample request',c:`{
+  "firstName": "Arun",
+  "lastName": "Kumar",
+  "email": "arun@gmail.com",
+  "mobileNumber": "9876543210",
+  "dateOfBirth": "1998-05-15",
+  "gender": "MALE",
+  "department": "IT",
+  "designation": "Software Developer",
+  "salary": 45000.00,
+  "joiningDate": "2027-01-15",
+  "employmentType": "FULL_TIME",
+  "experience": 3,
+  "skills": ["Java", "Spring Boot", "MongoDB"],
+  "pinCode": "600119",
+  "address": "Sholinganallur, Chennai, Tamil Nadu"
+}`}],
+note:'Joining date must be today or later. Change it if the sample date has passed.'}
+];
+
+const $=s=>document.querySelector(s);
+let done={};try{done=JSON.parse(localStorage.getItem('emp-guide')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('emp-guide',JSON.stringify(done))}catch(e){}};
+const stepDone=s=>!!done['s'+s.id];
+
+function progress(){
+  const n=S.filter(stepDone).length;
+  $('#fill').style.width=n/S.length*100+'%';
+  $('#pc').textContent=n+' of '+S.length+' steps done';
+  S.forEach(s=>{const a=$('#n-'+s.id);a.classList.toggle('ok',stepDone(s));const b=$('#b-'+s.id);b.classList.toggle('done',stepDone(s));b.textContent=stepDone(s)?'Step done':'Mark step done'});
+}
+function build(){
+  const nav=$('#nav'),box=$('#steps');
+  S.forEach((s,i)=>{
+    nav.insertAdjacentHTML('beforeend',`<a href="#${s.id}" id="n-${s.id}"><i class="d"></i>${i+1}. ${s.t}</a>`);
+    const sec=document.createElement('section');sec.id=s.id;
+    sec.innerHTML=`<h2>${i+1}. ${s.t}</h2><p class="sub">${s.d}</p><div class="card"><div class="chk"></div><div class="tabs"></div><div class="code"><button class="cp">Copy</button><pre><code></code></pre></div>${s.note?`<div class="note">${s.note}</div>`:''}<div class="mark"><button class="btn" id="b-${s.id}">Mark step done</button></div></div>`;
+    const chk=sec.querySelector('.chk');
+    s.list.forEach((t,j)=>{const k=s.id+j;const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span></span>';l.querySelector('span').textContent=t;const c=l.querySelector('input');c.checked=!!done[k];c.onchange=()=>{done[k]=c.checked;save()};chk.append(l)});
+    const tabs=sec.querySelector('.tabs'),code=sec.querySelector('code');
+    const show=x=>{code.textContent=s.f[x].c;[...tabs.children].forEach((b,y)=>b.classList.toggle('on',x===y))};
+    s.f.forEach((f,x)=>{const b=document.createElement('button');b.textContent=f.n;b.onclick=()=>show(x);tabs.append(b)});show(0);
+    const cp=sec.querySelector('.cp');
+    cp.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);cp.textContent='Copied'}catch(e){cp.textContent='Select and copy'}setTimeout(()=>cp.textContent='Copy',1400)};
+    sec.querySelector('.btn').onclick=()=>{done['s'+s.id]=!done['s'+s.id];save();progress()};
+    box.append(sec);
+  });
+  nav.insertAdjacentHTML('beforeend','<a href="#play" id="n-play">Try the API</a><a href="#quiz" id="n-quiz">Knowledge check</a>');
+  progress();
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id))}),{rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('main section').forEach(s=>io.observe(s));
+}
+
+/* ---------- Playground: mirrors the Java validation ---------- */
+const T=new Date().toISOString().slice(0,10);
+const rq=(v,m)=>String(v).trim()?'':m;
+const len=(n,a,b)=>v=>rq(v,n+' is required')||(v.trim().length<a||v.trim().length>b?n+' must contain '+a+' to '+b+' characters':'');
+const skills=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
+const F=[
+{k:'firstName',l:'First name',h:'@NotBlank @Size(2-50)',v:len('First name',2,50)},
+{k:'lastName',l:'Last name',h:'@NotBlank @Size(2-50)',v:len('Last name',2,50)},
+{k:'email',l:'Email',h:'@NotBlank @Email',v:v=>rq(v,'Email is required')||(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?'':'Enter a valid email address')},
+{k:'mobileNumber',l:'Mobile number',h:'@Pattern 10 digits',v:v=>rq(v,'Mobile number is required')||(/^[0-9]{10}$/.test(v)?'':'Mobile number must contain exactly 10 digits')},
+{k:'dateOfBirth',l:'Date of birth',t:'date',h:'@NotNull @Past',v:v=>!v?'Date of birth is required':v>=T?'Date of birth must be in the past':''},
+{k:'gender',l:'Gender',o:['MALE','FEMALE','OTHER'],h:'Allowed values: service rule',v:v=>v?'':'Gender is required'},
+{k:'department',l:'Department',o:['IT','HR','FINANCE','MARKETING','SALES','OPERATIONS'],h:'Allowed values: service rule',v:v=>v?'':'Department is required'},
+{k:'designation',l:'Designation',h:'@NotBlank @Size(3-50)',v:len('Designation',3,50)},
+{k:'salary',l:'Salary',t:'number',h:'@NotNull @DecimalMin(10000)',v:v=>v===''?'Salary is required':+v<10000?'Salary must be at least 10000':''},
+{k:'joiningDate',l:'Joining date',t:'date',h:'@NotNull @FutureOrPresent',v:v=>!v?'Joining date is required':v<T?'Joining date cannot be in the past':''},
+{k:'employmentType',l:'Employment type',o:['FULL_TIME','PART_TIME','CONTRACT'],h:'Allowed values: service rule',v:v=>v?'':'Employment type is required'},
+{k:'experience',l:'Experience (years)',t:'number',h:'@Min(0) @Max(40)',v:v=>v===''?'Experience is required':+v<0?'Experience cannot be negative':+v>40?'Experience cannot exceed 40 years':''},
+{k:'skills',l:'Skills (comma separated)',w:1,h:'@NotEmpty @Size(max=5)',v:v=>{const n=skills(v).length;return n?n>5?'Maximum 5 skills are allowed':'':'At least one skill is required'}},
+{k:'pinCode',l:'PIN code',h:'@Pattern 6 digits',v:v=>rq(v,'PIN code is required')||(/^[0-9]{6}$/.test(v)?'':'PIN code must contain exactly 6 digits')},
+{k:'address',l:'Address',w:1,h:'@Size(10-200)',v:len('Address',10,50*4)}
+];
+const form=$('#form');
+F.forEach(f=>{
+  const d=document.createElement('div');d.className='f'+(f.w?' w':'');d.id='f-'+f.k;
+  const inp=f.o?`<select id="i-${f.k}"><option value="">Select</option>${f.o.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="i-${f.k}" type="${f.t||'text'}">`;
+  d.innerHTML=`<label for="i-${f.k}">${f.l}</label>${inp}<small>${f.h}</small>`;
+  form.append(d);
+  const el=d.querySelector('input,select');
+  const chk=()=>{const m=f.v(el.value);d.className='f'+(f.w?' w':'')+(m?' bad':' good');d.querySelector('small').textContent=m||'Looks good';return m};
+  el.addEventListener('input',chk);el.addEventListener('change',chk);f.chk=chk;f.el=el;
+});
+
+const stages=['Swagger / Postman','Controller','@Valid DTO','Service','ArrayList'];
+$('#flow').innerHTML=stages.map(s=>`<span>${s}</span>`).join('<em>›</em>');
+function run(stop,bad){
+  const c=[...document.querySelectorAll('#flow span')];c.forEach(x=>x.className='');
+  for(let i=0;i<=stop;i++)setTimeout(()=>c[i].className=(i===stop&&bad)?'bad':'on',i*280);
+}
+let db=[],nid=1;
+function show(code,body){const s=$('#stat');s.textContent='Response: '+code;s.className='st '+(code<300?'s2':'s4');$('#out').textContent=JSON.stringify(body,null,2)}
+function list(){
+  $('#emp').style.display=db.length?'none':'block';
+  $('#tb').innerHTML=db.length?'<tr><th>ID</th><th>Name</th><th>Dept</th><th></th></tr>'+db.map(e=>`<tr><td>${e.employeeId}</td><td>${e.firstName} ${e.lastName}</td><td>${e.department}</td><td><button class="ghost" data-g="${e.employeeId}">GET</button> <button class="ghost" data-d="${e.employeeId}">DELETE</button></td></tr>`).join(''):'';
+}
+$('#tb').onclick=ev=>{
+  const g=ev.target.dataset.g,d=ev.target.dataset.d;
+  if(g){show(200,db.find(e=>e.employeeId==g))}
+  if(d){db=db.filter(e=>e.employeeId!=d);show(204,{message:'No Content: employee '+d+' deleted'});list()}
+};
+$('#all').onclick=()=>{run(4);show(200,db)};
+$('#fill1').onclick=()=>{
+  const nx=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+  const v={firstName:'Arun',lastName:'Kumar',email:'arun@gmail.com',mobileNumber:'9876543210',dateOfBirth:'1998-05-15',gender:'MALE',department:'IT',designation:'Software Developer',salary:'45000',joiningDate:nx,employmentType:'FULL_TIME',experience:'3',skills:'Java, Spring Boot, MongoDB',pinCode:'600119',address:'Sholinganallur, Chennai, Tamil Nadu'};
+  F.forEach(f=>{f.el.value=v[f.k];f.chk()});
+};
+$('#post').onclick=()=>{
+  const bad=F.filter(f=>f.chk());
+  if(bad.length){run(2,1);const m={};bad.forEach(f=>m[f.k]=f.v(f.el.value));show(400,{status:400,error:'Validation Failed',messages:m});return}
+  const v={};F.forEach(f=>v[f.k]=f.el.value);
+  const age=Math.floor((Date.now()-new Date(v.dateOfBirth))/31557600000);
+  if(age<18){run(3,1);show(400,{status:400,error:'Bad Request',message:'Employee must be at least 18 years old'});return}
+  if(db.some(e=>e.email===v.email.trim().toLowerCase())){run(3,1);show(409,{status:409,error:'Conflict',message:'Email is already registered'});return}
+  if(db.some(e=>e.mobileNumber===v.mobileNumber)){run(3,1);show(409,{status:409,error:'Conflict',message:'Mobile number is already registered'});return}
+  const e={employeeId:nid++,...v,email:v.email.trim().toLowerCase(),salary:+v.salary,experience:+v.experience,skills:skills(v.skills)};
+  db.push(e);run(4);show(201,e);list();
+};
+
+/* ---------- Quiz ---------- */
+const Q=[
+['Which annotation rejects a String that contains only spaces?',['@NotNull','@NotBlank','@Min'],1,'@NotNull allows blank text; @NotBlank does not.'],
+['Which annotation allows a joining date of today or later?',['@Past','@Future','@FutureOrPresent'],2,'@Future would reject today.'],
+['Where does the duplicate email check belong?',['Service','Model','Main class'],0,'It needs the stored list, which the service owns.'],
+['A request with a birth date making the employee 17 returns which status?',['201 Created','400 Bad Request','409 Conflict'],1,'The service throws IllegalArgumentException, mapped to 400.']
+];
+let sc=0,ans=0;
+Q.forEach((q,i)=>{
+  const d=document.createElement('div');d.className='q';d.innerHTML='<b></b>';d.firstChild.textContent=(i+1)+'. '+q[0];
+  q[1].forEach((o,j)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{
+    if(d.dataset.a)return;d.dataset.a=1;ans++;
+    [...d.querySelectorAll('button')].forEach((x,y)=>{if(y===q[2])x.classList.add('right')});
+    if(j===q[2])sc++;else b.classList.add('wrong');
+    const p=document.createElement('p');p.className='sub';p.textContent=q[3];d.append(p);
+    $('#score').textContent=ans===Q.length?'Final score: '+sc+' of '+Q.length:'Answered '+ans+' of '+Q.length};d.append(b)});
+  $('#qs').append(d);
+});
+
+/* ---------- Theme ---------- */
+const root=document.documentElement;
+const setT=t=>{root.dataset.theme=t;$('#th').textContent=t==='dark'?'Light mode':'Dark mode'};
+setT(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+$('#th').onclick=()=>setT(root.dataset.theme==='dark'?'light':'dark');
+build();
+</script>
+</body>
+</html>

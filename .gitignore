@@ -1,0 +1,14 @@
+# Build output
+target/
+build/
+*.class
+*.jar
+*.log
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store

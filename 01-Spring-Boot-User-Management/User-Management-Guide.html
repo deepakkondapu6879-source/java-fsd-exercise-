@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Management Guide</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:auto;padding:16px;line-height:1.5;color:#222}
+h1,h2{color:#1b3a6b} code,pre{background:#f3f3f3;border-radius:4px}
+pre{padding:10px;overflow-x:auto} table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #ccc;padding:6px;text-align:left}
+</style>
+</head>
+<body>
+<h1>Spring Boot User Management Guide</h1>
+<h2>Overview</h2>
+<p>A REST API for managing users (CRUD) built with Spring Boot 3, Spring Data JPA, Bean Validation and an H2 in-memory database.</p>
+<h2>Architecture</h2>
+<ul>
+<li><b>controller</b> – REST endpoints</li>
+<li><b>service</b> – business logic</li>
+<li><b>repository</b> – database access</li>
+<li><b>model</b> – JPA entity</li>
+<li><b>dto</b> – request/response objects</li>
+<li><b>exception</b> – custom exceptions and global handler</li>
+<li><b>config</b> – CORS configuration</li>
+</ul>
+<h2>How to Run</h2>
+<pre>cd 01-Spring-Boot-User-Management
+mvn spring-boot:run</pre>
+<p>App runs at <code>http://localhost:8080</code>. H2 console: <code>/h2-console</code> (JDBC URL <code>jdbc:h2:mem:usersdb</code>).</p>
+<h2>API Endpoints</h2>
+<table>
+<tr><th>Method</th><th>URL</th><th>Description</th><th>Status</th></tr>
+<tr><td>POST</td><td>/api/users</td><td>Create user</td><td>201</td></tr>
+<tr><td>GET</td><td>/api/users</td><td>List all users</td><td>200</td></tr>
+<tr><td>GET</td><td>/api/users/{id}</td><td>Get user by id</td><td>200 / 404</td></tr>
+<tr><td>PUT</td><td>/api/users/{id}</td><td>Update user</td><td>200 / 404</td></tr>
+<tr><td>DELETE</td><td>/api/users/{id}</td><td>Delete user</td><td>204 / 404</td></tr>
+</table>
+<h2>Sample Request</h2>
+<pre>curl -X POST http://localhost:8080/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Asha","email":"asha@example.com","phone":"9876543210"}'</pre>
+<h2>Validation &amp; Errors</h2>
+<ul>
+<li>400 – invalid input (blank name, bad email, phone not 10 digits)</li>
+<li>404 – user not found</li>
+<li>409 – duplicate email</li>
+</ul>
+<h2>Run Tests</h2>
+<pre>mvn test</pre>
+</body>
+</html>

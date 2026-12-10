@@ -1,0 +1,10 @@
+package com.example.approvalflow.dto;
+import com.example.approvalflow.enums.*;
+import com.example.approvalflow.model.ApprovalRequest;
+import java.time.Instant;
+import java.util.List;
+public record RequestResponseDto(String id, String requestNo, String title, String description, RequestCategory category,
+ RequestPriority priority, RequestStatus status, ApprovalRequest.UserSnapshot createdBy,
+ ApprovalRequest.UserSnapshot assignedReviewer, Instant submittedAt, ApprovalRequest.SlaInfo sla, Instant escalatedAt,
+ ApprovalRequest.Decision decision, Instant closedAt, boolean archived, boolean deleted,
+ List<ApprovalRequest.HistoryEntry> history, Instant createdAt, Instant updatedAt, int version) {}
